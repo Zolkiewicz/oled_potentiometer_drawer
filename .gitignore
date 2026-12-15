@@ -1,0 +1,10 @@
+build/
+mx.scratch
+
+.settings/
+.vscode/
+.clangd/
+
+.cproject
+.mxproject
+.project
