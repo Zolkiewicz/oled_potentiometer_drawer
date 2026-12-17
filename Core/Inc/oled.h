@@ -22,6 +22,9 @@ void oled_clear(void);
 void oled_update(void);
 void oled_init(void);
 void oled_set_pixel(uint8_t x, uint8_t y);
+void oled_clear_pixel(uint8_t x, uint8_t y);
+_Bool oled_check_state(uint8_t x, uint8_t y);
 void oled_wave(void);
+void oled_draw_line(int x0, int y0, int x1, int y1);
 
 #endif //OLED_H

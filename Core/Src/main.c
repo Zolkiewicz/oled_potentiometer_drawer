@@ -62,13 +62,16 @@ static void MX_ADC1_Init(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
+volatile _Bool pen_on_off; 
 
-/* USER CODE BEGIN 0 */
 void HAL_GPIO_EXTI_Callback(uint16_t GPIO_Pin)
 {
-  if (GPIO_Pin == BUTTON_Pin) {
+  if (GPIO_Pin == BUTTON_clr_scr_Pin) {
     oled_clear();
     oled_update();
+  }
+  if (GPIO_Pin == BUTTON_pen_on_off_Pin) {
+    pen_on_off ^= 1;
   }
 }
 
@@ -114,6 +117,17 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+    HAL_ADC_Start(&hadc1);
+    HAL_ADC_PollForConversion(&hadc1, 10);
+    uint32_t val_a0 = HAL_ADC_GetValue(&hadc1);
+
+    HAL_ADC_Start(&hadc1);
+    HAL_ADC_PollForConversion(&hadc1, 10);
+    uint32_t val_a1 = HAL_ADC_GetValue(&hadc1);
+
+    int prev_y = (OLED_height * val_a0 / 4096);
+    int prev_x = (OLED_width * val_a1 / 4096);
+
   while (1)
   {
 
@@ -127,11 +141,21 @@ int main(void)
 
     cursor.y = (OLED_height * val_a0 / 4096);
     cursor.x = (OLED_width * val_a1 / 4096);
+    _Bool pixel_state = oled_check_state(cursor.x, cursor.y);
+
     oled_set_pixel(cursor.x, cursor.y);
-    oled_update();
-    HAL_Delay(10);
-    cursor.x++;
     
+    if (!pen_on_off) {
+      oled_update();
+      if (!pixel_state) oled_clear_pixel(cursor.x, cursor.y);
+    } else {
+      oled_draw_line(prev_x, prev_y, cursor.x, cursor.y);
+      oled_update();
+    }
+
+
+    prev_x = cursor.x;
+    prev_y = cursor.y;
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -292,15 +316,18 @@ static void MX_GPIO_Init(void)
   __HAL_RCC_GPIOA_CLK_ENABLE();
   __HAL_RCC_GPIOB_CLK_ENABLE();
 
-  /*Configure GPIO pin : BUTTON_Pin */
-  GPIO_InitStruct.Pin = BUTTON_Pin;
+  /*Configure GPIO pins : BUTTON_clr_scr_Pin BUTTON_pen_on_off_Pin */
+  GPIO_InitStruct.Pin = BUTTON_clr_scr_Pin|BUTTON_pen_on_off_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_IT_RISING;
-  GPIO_InitStruct.Pull = GPIO_PULLDOWN;
-  HAL_GPIO_Init(BUTTON_GPIO_Port, &GPIO_InitStruct);
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
-  HAL_NVIC_SetPriority(BUTTON_EXTI_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(BUTTON_EXTI_IRQn);
+  HAL_NVIC_SetPriority(BUTTON_clr_scr_EXTI_IRQn, 1, 0);
+  HAL_NVIC_EnableIRQ(BUTTON_clr_scr_EXTI_IRQn);
+
+  HAL_NVIC_SetPriority(BUTTON_pen_on_off_EXTI_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(BUTTON_pen_on_off_EXTI_IRQn);
 
   /* USER CODE BEGIN MX_GPIO_Init_2 */
 

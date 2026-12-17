@@ -57,9 +57,12 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
-#define BUTTON_Pin GPIO_PIN_0
-#define BUTTON_GPIO_Port GPIOB
-#define BUTTON_EXTI_IRQn EXTI0_IRQn
+#define BUTTON_clr_scr_Pin GPIO_PIN_0
+#define BUTTON_clr_scr_GPIO_Port GPIOB
+#define BUTTON_clr_scr_EXTI_IRQn EXTI0_IRQn
+#define BUTTON_pen_on_off_Pin GPIO_PIN_1
+#define BUTTON_pen_on_off_GPIO_Port GPIOB
+#define BUTTON_pen_on_off_EXTI_IRQn EXTI1_IRQn
 
 /* USER CODE BEGIN Private defines */
 
